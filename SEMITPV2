@@ -98,7 +98,7 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- ESP Logic (RESTORED)
+-- ESP Logic
 local function createESPBox(position, labelText)
     local espFolder = Instance.new("Folder", workspace)
     espFolder.Name = "ESPBox_" .. labelText
@@ -117,6 +117,33 @@ end
 
 createESPBox(pos1_esp, "Auto tp Left")
 createESPBox(pos2_esp, "Auto tp Right")
+
+-- Admin Commands (AP Logic)
+local function getNearestPlayer()
+    local char = player.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return nil end
+    local nearest, distance = nil, math.huge 
+    for _, p in ipairs(Players:GetPlayers()) do 
+        if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then 
+            local mag = (char.HumanoidRootPart.Position - p.Character.HumanoidRootPart.Position).Magnitude 
+            if mag < distance then distance = mag nearest = p end 
+        end 
+    end 
+    return nearest 
+end
+
+local function spamAPNearest()
+    local target = getNearestPlayer()
+    if not target then return end
+    if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then 
+        local channel = TextChatService.TextChannels:WaitForChild("RBXGeneral") 
+        local commands = {";rocket ", ";ragdoll ", ";jumpscare ", ";morph ", "tiny ", ";inverse ", ";nightvision "} 
+        for _, cmd in ipairs(commands) do 
+            pcall(function() channel:SendAsync(cmd .. target.Name) end) 
+            task.wait(0.1) 
+        end 
+    end 
+end
 
 -- Physics Flags
 local function ResetToWork()
@@ -243,6 +270,7 @@ local function executeSteal(seq)
                 hrp.CFrame = seq[1]
                 task.wait(0.1)
                 hrp.CFrame = seq[2]
+                if Config.AutoAPOnSteal then task.spawn(spamAPNearest) end
                 task.wait(0.2)
                 local d1 = (hrp.Position - pos1_return).Magnitude
                 local d2 = (hrp.Position - pos2_return).Magnitude
